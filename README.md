@@ -1,12 +1,10 @@
 # Shopping Agent Tool Layer
 
-This project is a small FastAPI tool layer for an AI shopping agent. It loads a JSON catalog, normalizes product data, supports product search and product details, manages an in-memory cart, calculates cart totals, and provides lightweight recommendations. The implementation is intentionally modular so catalog search, cart storage, semantic search, embeddings, and recommendations can be extended or replaced later without rewriting the API layer.
+This project implements the tool layer for an AI shopping agent using FastAPI. It provides APIs for product search, product details, shopping cart management, and lightweight product recommendations, with a modular design that makes it easy to extend in the future.
 
-The catalog is loaded from `data/catalog.json`. Prices are normalized when the catalog is loaded, including numeric strings such as `"129.00"`, while missing prices are kept as `null`. Cart operations validate that products exist, are available, have a price, and have enough stock. Error responses are structured for agent use with an `error.code`, `error.message`, and `error.details`.
+The service loads products from data/catalog.json and normalizes the catalog at startup, handling common edge cases such as string prices, missing prices, unavailable products, and inconsistent records. Cart operations validate product availability, pricing, and stock before calculating totals, and all errors follow a consistent, agent-friendly format.
 
-Search supports exact token matching, field-weighted scoring, rule-based semantic matching, and rule-based attribute filters. Product name matches are weighted highest, then category, then description and tags. Stopwords such as `i`, `need`, `want`, `looking`, `for`, `a`, `the`, `show`, `find`, and `please` are ignored for semantic search. Queries such as `white tee` and `black hoodie` still work as exact searches, while queries such as `i need sweater for winter`, `something warm`, and `cold weather clothes` can return warm products like sweaters, hoodies, wool beanies, jackets, flannel overshirts, merino, cashmere, fleece, and down-related items.
-
-Recommendations use a simple rule-based system by default. The recommender scores products by shared tags, same category, product type, semantic related terms, availability, rating, and review count. Product recommendations exclude the seed product, and cart recommendations exclude products already in the cart. Warm products recommend other winter-related products, tees recommend jeans, chinos, jackets, and sneakers, bags recommend travel accessories, and candles recommend mugs, blankets, and home items.
+Search combines token-based keyword matching, field-weighted ranking, lightweight semantic query expansion, and attribute filters to return more relevant results. Recommendations use a simple rule-based scorer based on product category, tags, semantic relationships, availability, rating, and review count. Both the search and recommendation layers are designed to be easily upgraded to embedding-based implementations without changing the public API.
 
 ## Running
 
